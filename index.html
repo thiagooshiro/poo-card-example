@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cards com Herança – Polimorfismo na prática</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: radial-gradient(circle at 10% 20%, #1a1f2e, #0b0e17);
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+    }
+    .container { max-width: 1400px; margin: 0 auto; }
+    h1 {
+      font-size: 2.4rem;
+      background: linear-gradient(135deg, #E2E2E2, #A0A8FF);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+    .sub {
+      text-align: center;
+      color: #9ca3cf;
+      margin-bottom: 3rem;
+      border-bottom: 1px solid #2d2f42;
+      display: inline-block;
+      width: auto;
+      margin-left: auto;
+      margin-right: auto;
+      padding-bottom: 0.5rem;
+    }
+    .section {
+      background: rgba(18, 22, 35, 0.6);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      padding: 1.8rem;
+      margin-bottom: 2.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .section-title {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: #f0f3ff;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      padding-left: 0.5rem;
+      border-left: 4px solid #7c3aed;
+    }
+    .badge {
+      background: #2d2f42;
+      padding: 0.2rem 0.8rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: normal;
+      color: #b9c3ff;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 2rem;
+    }
+    .card {
+      background: #0f1222;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      transition: all 0.25s ease;
+      border: 1px solid #282d44;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+    .card:hover { transform: translateY(-5px); border-color: #4b3b8c; }
+    .card__image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .card__image:hover { transform: scale(1.02); }
+    .card__content { padding: 1.3rem 1.2rem 1.5rem; }
+    .card__title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #f1f1ff;
+      margin-bottom: 0.6rem;
+    }
+    .card__description {
+      font-size: 0.85rem;
+      color: #a8b3e0;
+      line-height: 1.4;
+      margin-bottom: 0.75rem;
+    }
+    .card__tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .card__tag {
+      background: #2a2e48;
+      color: #cbd5ff;
+      padding: 0.2rem 0.7rem;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+    .card__actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+    .card__like-section {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .card__like-button {
+      background: none;
+      border: none;
+      font-size: 1.7rem;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .card__like-button:hover { transform: scale(1.12); }
+    .card__like-button_is-active {
+      color: #ff4d6d;
+      text-shadow: 0 0 3px #ff8cae;
+    }
+    .card__like-count {
+      font-weight: 600;
+      background: #1a1e30;
+      padding: 0.2rem 0.6rem;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      color: #cfd9ff;
+      display: none;
+    }
+    .card__delete-button {
+      background: #2a1f3a;
+      border: none;
+      padding: 0.4rem 1rem;
+      border-radius: 2rem;
+      color: #ffb3ba;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.8rem;
+    }
+    .card__delete-button:hover {
+      background: #b91c2c;
+      color: white;
+    }
+    /* Popup imagem */
+    .popup {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(6px);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+    .popup_opened { display: flex; }
+    .popup__container {
+      max-width: 85vw;
+      max-height: 85vh;
+      position: relative;
+      background: #0b0c15;
+      padding: 0.6rem 1rem 1rem 1rem;
+      border-radius: 1.8rem;
+    }
+    .popup__image {
+      max-width: 100%;
+      max-height: 70vh;
+      border-radius: 1rem;
+      display: block;
+      margin: 0 auto;
+    }
+    .popup__caption {
+      color: white;
+      text-align: center;
+      margin-top: 0.8rem;
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
+    .popup__close {
+      position: absolute;
+      top: -1rem;
+      right: -0.8rem;
+      background: #2d2f42;
+      border: none;
+      font-size: 1.5rem;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      cursor: pointer;
+      color: white;
+      font-weight: bold;
+    }
+    .popup__close:hover {
+      background: #ff4d6d;
+      transform: scale(1.05);
+    }
+    /* Modal de confirmação */
+    .confirm-container {
+      background: #0f1222;
+      padding: 1.5rem;
+      text-align: center;
+      min-width: 250px;
+    }
+    .confirm-message {
+      color: white;
+      margin-bottom: 1.2rem;
+      font-size: 1.1rem;
+    }
+    .confirm-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+    }
+    .confirm-yes, .confirm-no {
+      padding: 0.5rem 1.2rem;
+      border: none;
+      border-radius: 2rem;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .confirm-yes {
+      background: #b91c2c;
+      color: white;
+    }
+    .confirm-no {
+      background: #2d2f42;
+      color: #cfd9ff;
+    }
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      color: #5d6296;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>🧬 Herança e Polimorfismo</h1>
+  <div style="text-align: center;"><span class="sub">Uma classe base e quatro classes derivadas com comportamentos distintos</span></div>
+
+  <div class="section">
+    <div class="section-title">📦 Card (Base) <span class="badge">like toggle · sem contador</span></div>
+    <div class="cards-grid" id="base-cards"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">❤️ CardWithLikeCount <span class="badge">acumula likes (+1 por clique)</span></div>
+    <div class="cards-grid" id="likecount-cards"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">⚠️ CardWithConfirmDelete <span class="badge">modal de confirmação personalizado</span></div>
+    <div class="cards-grid" id="confirm-cards"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🎨 CardWithCustomPopup <span class="badge">popup com 📍 no título</span></div>
+    <div class="cards-grid" id="custompopup-cards"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🚀 ExtendedCard <span class="badge">descrição e tags</span></div>
+    <div class="cards-grid" id="extended-cards"></div>
+  </div>
+  <footer>✨ Clique nos corações, imagens e botões para ver as diferenças entre as classes</footer>
+</div>
+
+<template id="card-template">
+  <article class="card">
+    <img class="card__image" alt="card image">
+    <div class="card__content">
+      <h3 class="card__title"></h3>
+      <p class="card__description"></p>
+      <div class="card__tags"></div>
+      <div class="card__actions">
+        <div class="card__like-section">
+          <button class="card__like-button" type="button">🤍</button>
+          <span class="card__like-count"></span>
+        </div>
+        <button class="card__delete-button" type="button">🗑️ Remover</button>
+      </div>
+    </div>
+  </article>
+</template>
+
+<script type="module">
+  import {
+    Card,
+    CardWithLikeCount,
+    CardWithConfirmDelete,
+    CardWithCustomPopup,
+    ExtendedCard,
+  } from './card-classes.js';
+
+  // Dados (exatamente como antes)
+  const baseData = [
+    { name: "Por do Sol na Praia", link: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400" },
+    { name: "Montanha Nevada", link: "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=400" },
+    { name: "Floresta Mística", link: "https://images.unsplash.com/photo-1448375240586-882707db888b?w=400" }
+  ];
+  const likeCountData = [
+    { name: "Paisagem dos Sonhos", link: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400", initialLikes: 12 },
+    { name: "Cidade Noturna", link: "https://images.unsplash.com/photo-1444723121867-7a241cacace9?w=400", initialLikes: 47 },
+    { name: "Vale Encantado", link: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400", initialLikes: 89 }
+  ];
+  const confirmData = [
+    { name: "Arte Urbana", link: "https://images.unsplash.com/photo-1485470733090-0aae1788d4af?w=400" },
+    { name: "Cachoeira Secreta", link: "https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=400" }
+  ];
+  const customPopupData = [
+    { name: "Lago Cristalino", link: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=400" },
+    { name: "Campo de Lavanda", link: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400" }
+  ];
+  const extendedData = [
+    { name: "Cafeteria Retrô", link: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=400", description: "Grãos especiais + jazz ao vivo", tags: ["café", "vintage", "aconchego"] },
+    { name: "Livraria Dante", link: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=400", description: "Acervo raro e saraus literários", tags: ["livros", "cultura", "eventos"] },
+    { name: "Parque das Aves", link: "https://images.unsplash.com/photo-1518391846015-55a9cc003b25?w=400", description: "Trilhas e observação de aves", tags: ["natureza", "lazer", "família"] }
+  ];
+
+  function render(containerId, ClassType, dataArray) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    dataArray.forEach(item => {
+      let card;
+      if (ClassType === CardWithLikeCount) {
+        card = new ClassType(item.name, item.link, "#card-template", item.initialLikes);
+      } else if (ClassType === ExtendedCard) {
+        card = new ClassType(item.name, item.link, "#card-template", item.description, item.tags);
+      } else {
+        card = new ClassType(item.name, item.link, "#card-template");
+      }
+      container.appendChild(card.getCardElement());
+    });
+  }
+
+  render("base-cards", Card, baseData);
+  render("likecount-cards", CardWithLikeCount, likeCountData);
+  render("confirm-cards", CardWithConfirmDelete, confirmData);
+  render("custompopup-cards", CardWithCustomPopup, customPopupData);
+  render("extended-cards", ExtendedCard, extendedData);
+
+  // Cria o popup de imagem se não existir
+  if (!document.querySelector("#image-popup")) {
+    const popupHtml = `
+      <div class="popup" id="image-popup">
+        <div class="popup__container">
+          <button class="popup__close">✕</button>
+          <img class="popup__image" alt="Imagem ampliada">
+          <p class="popup__caption"></p>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML("beforeend", popupHtml);
+  }
+</script>
+</body>
+</html>
